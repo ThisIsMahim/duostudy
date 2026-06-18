@@ -1,0 +1,12 @@
+{
+  "name": "DuoStudy",
+  "displayName": "DuoStudy",
+  "expo": {
+    "name": "DuoStudy",
+    "slug": "DuoStudy",
+    "version": "1.0.0",
+    "assetBundlePatterns": [
+      "**/*"
+    ]
+  }
+}
