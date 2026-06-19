@@ -1,0 +1,556 @@
+DUOSTUDY
+Complete Product Build Guide
+Version 1.0 — Ship in 10 days
+Platform
+Stack
+Target
+Android (primary)
+React Native + Expo
+Couples & duo study
+iOS (honor system)
+Supabase
+ + WebRTC
+10-day MVP
+A
+What is 
+DuoStudy
+?
+Product vision and core problem
+DuoStudy
+ is an accountability app for two people who want to study or work simultaneously and keep each other honest. The core problem: you tell your partner you're studying but there's no way to verify it — and no real consequence for drifting to Instagram.
+DuoStudy
+ solves this with: live dual camera feeds, real-time subject tracking, and automatic app monitoring that alerts your partner the moment you leave the session without permission.
+Core insight
+The goal is not surveillance. The goal is mutual accountability — the same reason people go to the library with a friend instead of studying at home alone.
+Definitions
+Term
+Definition
+Session
+An active study period between two partners, from Start to End
+Breach
+Opening a non-allowed app without first starting a Break
+Grace period
+Time (15–60s) you have to return after a breach before your partner is alerted and it is logged
+Break
+A declared pause — app monitoring pauses, breach rules do not apply
+Nudge
+A gentle vibration + emoji ping sent to your partner from inside the session
+Allowed app
+Any app on your personal allowlist — switching to it during a session is permitted and shown to partner
+Honor system
+iOS fallback — no forced enforcement, but camera + trust-based accountability applies
+B
+Confirmed Feature Set
+All v1 + v2 features locked for initial ship
+Scope decision
+All originally-labelled v2 features are included in this build. v3 features (group rooms, heatmaps, leaderboards) are explicitly out of scope.
+1. Onboarding & Setup
+Interactive step-by-step tutorial overlay (5 steps, tied to real UI as user progresses)
+Permissions walkthrough — camera, mic, screen overlay (Android) / Screen Time explanation (iOS)
+iOS detection — if iOS device found, show dedicated screen explaining the honor system
+Add first partner — search by username/phone or share invite link; partner saved permanently
+Profile setup — avatar, display name, preferred subjects pre-selected for faster future sessions
+Onboarding Tutorial Steps
+Step
+Screen
+What the user does
+1
+Welcome
+Sign up, set name + avatar
+2
+Permissions
+Grant camera, mic, overlay (Android) — or read iOS honor system explanation
+3
+Add partner
+Search by phone/username or send WhatsApp invite link
+4
+Session rules
+See what counts as a breach, set grace period, understand breaks
+5
+First session
+Tap Start — enters home screen with tutorial tooltips pointing at each element
+2. Rooms & Sessions
+Create room — host generates shareable 6-digit code + deep link
+Join room — enter code or tap deep link from WhatsApp/any messenger
+Subject / task picker — presets: Math, English, Reading, Coding, Work, Custom (free text)
+Waiting room — both must select a subject before session starts; live status shown
+Free mode — no timer, session ends when either partner taps End
+Goal mode — set a duration target (e.g. 2 hours); countdown shown; celebration screen when both hit it
+Pomodoro mode — 25 min focus / 5 min break cycles; breach rules auto-pause during break
+3. Live Session UI
+Dual camera split view — your feed on one side, 
+partner's
+ on the other
+Camera off state — if camera is disabled, shows avatar + name + 'Camera off' label clearly to partner
+Subject chips — each person's current subject displayed as a pill under their feed
+Session timer — elapsed time shown; counts down in goal mode
+Nudge button — sends vibration + emoji pop to partner; max 3 per session to prevent spam
+App status chip — 'In: Notion' shown on partner's side when they're in an allowed app
+Ambient sound modes — lo-fi / rain / cafe / silence; plays locally per user
+Take a Break button — starts a timed break; monitoring pauses for selected duration
+Take a Break flow
+User taps 'Take a Break'
+Selects break duration: 5 min / 10 min / 15 min / Custom
+Partner sees: 'Mahim is on a break — back in 10 min'
+App monitoring pauses — leaving the app during break does not trigger a breach
+Timer counts down; at expiry a gentle alert asks user to return
+If user returns before break ends, they can tap 'I'm back' to resume immediately
+If user does not return within 2 minutes after break expires, partner is notified
+4. App Monitoring & Enforcement
+Platform 
+note
+Android: full enforcement via 
+UsageStatsManager
+ + SYSTEM_ALERT_WINDOW overlay. iOS: honor system only — app cannot detect foreground apps due to OS sandboxing. This is explained clearly during iOS onboarding.
+Foreground app detection — polls every 2 seconds (Android)
+Allowed apps manager — user-defined list; common apps pre-loaded (Notion, Chrome, Anki, Spotify, YouTube, PDF viewers)
+Partner can view your allowlist before and during a session
+Phone calls — automatically treated as allowed; breach timer does not start during a call
+Screen lock — allowed; breach timer does not start when screen is locked
+Breach overlay — system overlay shown immediately on offending device when disallowed app detected
+Grace period — configurable per session (both partners must agree): 15s / 30s / 60s
+Breach log — each breach timestamped and saved; shown in session summary
+Breach logic (exact rules)
+Action
+Counts as breach?
+Opening Instagram / TikTok / non-allowed app
+YES — after grace period expires
+Opening an allowed app (Notion, Chrome, etc.)
+NO — shown to partner as 'In: 
+AppName
+'
+Locking the screen
+NO — allowed
+Receiving / answering a phone call
+NO — calls are automatically exempt
+Declaring a Break (before leaving)
+NO — monitoring pauses for break duration
+Returning within grace period
+LOGGED but not alerted to partner
+5. Notifications
+Session invite push — 'Mahim wants to study. Join now?' with deep link to waiting room
+Breach alert — push sent to partner even if phone is locked; shows who left and timestamp
+Break notification — partner sees 'X is on a break — back in N min'
+Break expired alert — gentle prompt to return when break timer ends
+Study reminders — daily nudge at user-set time; opt-in only
+Streak reminder — 'You haven't studied today — your N-day streak is at risk'
+6. Stats & History
+Session summary screen — duration, breaches, subjects covered, streak count after every session
+Streak counter — consecutive days with at least one session; shown on home screen
+Session history log — scrollable list: date, duration, partner, subject, breach count
+Partner comparison stats — 'You: 4h this week · Mitu: 5.5h' — weekly reset
+Subject hour breakdown — bar chart of hours per subject this week
+7. Settings
+Camera toggle — off state shows avatar + 'Camera off' label; visible to partner
+Grace period — 15s / 30s / 60s; both partners must agree before session; defaults to 30s
+Allowed apps manager — add / remove apps; syncs to profile across all sessions
+Notification preferences — toggle each type; set quiet hours (e.g. 11pm–8am)
+Theme — light / dark / system; persists across sessions
+Account — edit name/avatar; delete account
+C
+Tech Stack
+Recommended tools for 10-day ship
+Frontend
+Layer
+Choice
+Framework
+React Native (Expo bare workflow) — cross-platform, fast iteration
+Navigation
+React Navigation v6 — Stack + Bottom Tabs
+State
+Zustand
+ — lightweight, no boilerplate
+UI components
+Custom only — no component library; keeps bundle small and design clean
+Styling
+StyleSheet
+ API + custom design tokens file
+Video / WebRTC
+Agora SDK (React Native) — handles WebRTC, has free tier for < 10k mins/month
+Animations
+React Native Reanimated 3 — for smooth onboarding + session UI
+Backend
+Layer
+Choice
+Database + Auth
+Supabase
+ — Postgres, real-time subscriptions, built-in auth, free tier
+Real-time sync
+Supabase
+ Realtime — room state, waiting room, session status, breach events
+Push notifications
+Expo Notifications + FCM (Android) + APNs (iOS)
+Video infra
+Agora.io — session tokens generated server-side in a 
+Supabase
+ Edge Function
+Deep links
+Expo Linking — room join links open directly in app
+Android Enforcement
+Feature
+Implementation
+Foreground app detection
+UsageStatsManager
+ — requires PACKAGE_USAGE_STATS permission (user grants in Settings)
+Screen overlay
+SYSTEM_ALERT_WINDOW — shown over all apps when breach detected
+Call detection
+PhoneStateListener
+ — exempts incoming/outgoing calls from breach logic
+Native module
+Expo Modules API or bare RN module to bridge Java/Kotlin code
+Background service
+Foreground Service (Android) — keeps monitoring alive when app is in background
+iOS note
+Apple does not allow third-party apps to detect foreground apps or overlay other apps. On iOS, 
+DuoStudy
+ runs on the honor system: camera feed and partner visibility still apply, but no forced enforcement. This is explained on a dedicated screen during iOS onboarding with the message: 'On iPhone, we rely on trust. Your partner can still see you — and you can see them.'
+D
+Data Model
+Supabase
+ / Postgres schema — core tables
+users
+id  
+uuid
+  PK
+name  text
+avatar_
+url
+  text
+phone  text
+  unique
+platform  
+enum
+('android', '
+ios'
+)
+streak_
+count
+  int
+  default 0
+last_session_
+date
+  date
+allowed_
+apps
+  text[]  —
+ array of package names
+grace_period_
+seconds
+  int
+  default 30
+created_
+at
+  
+timestamptz
+partners
+id  
+uuid
+  PK
+user_
+id
+  
+uuid
+  FK -> users
+partner_
+id
+  
+uuid
+  FK -> users
+status  
+enum
+('pending', 'accepted', 'blocked')
+created_
+at
+  
+timestamptz
+sessions
+id  
+uuid
+  PK
+room_
+code
+  text
+  
+unique  —
+ 6-digit
+host_
+id
+  
+uuid
+  FK -> users
+partner_
+id
+  
+uuid
+  FK -> users
+mode  
+enum
+('free', 'goal', 'pomodoro')
+goal_
+minutes
+  int
+  nullable
+grace_period_
+seconds
+  int
+  — agreed value
+status  
+enum
+('waiting', 'active', 'break', 'ended')
+started_
+at
+  
+timestamptz
+ended_
+at
+  
+timestamptz
+agora_
+channel
+  text
+session_participants
+id  
+uuid
+  PK
+session_
+id
+  
+uuid
+  FK -> sessions
+user_
+id
+  
+uuid
+  FK -> users
+subject  text
+camera_
+on
+  bool
+  default true
+total_study_
+seconds
+  int
+joined_
+at
+  
+timestamptz
+breaches
+id  
+uuid
+  PK
+session_
+id
+  
+uuid
+  FK -> sessions
+user_
+id
+  
+uuid
+  FK -> users
+app_
+detected
+  text
+  — package name
+detected_
+at
+  
+timestamptz
+returned_
+at
+  
+timestamptz
+  nullable
+alerted_
+partner
+  bool
+  — false if returned within grace
+breaks
+id  
+uuid
+  PK
+session_
+id
+  
+uuid
+  FK -> sessions
+user_
+id
+  
+uuid
+  FK -> users
+duration_
+minutes
+  int
+started_
+at
+  
+timestamptz
+ended_
+at
+  
+timestamptz
+  nullable
+returned_
+early
+  bool
+  default false
+E
+10-Day Build Sprint
+Day-by-day execution plan
+Rule
+Ship something a real couple can actually use on Day 10. Cut UI polish before cutting core features. The breach system and camera must work. Everything else is secondary.
+Days
+Focus
+Deliverable
+1–2
+Auth + backend
+Supabase
+ project, users table, auth flow, partner system, Agora account setup
+3–4
+Room flow
+Create/join room, subject picker, waiting room with live 
+Supabase
+ Realtime sync
+5–6
+Camera + session UI
+Agora video integrated, dual split view, subject chips, timer, nudge, Break flow
+7–8
+Enforcement
+Android native module: 
+UsageStatsManager
+ + overlay; call exemption; breach events synced to 
+Supabase
+; push notifications
+9
+Stats + settings
+Session summary, streak counter, history log, settings screen, allowed apps manager
+10
+Onboarding + polish
+5-step onboarding tutorial, iOS honor system screen, deep links, final bug fixes, APK build
+F
+Screen Inventory
+Every screen in the app with purpose and key elements
+Onboarding screens
+Welcome — app name, tagline, 'Get started' CTA
+Sign up / Log in — name, phone or email, avatar picker
+Permissions: Android — step-by-step: camera → mic → overlay → usage access
+Permissions: iOS — explains honor system; no grants needed; 'I understand' CTA
+Add partner — search field, invite link button, skip option
+Session rules explainer — what is a breach, what is grace period, what is a break
+Home screen
+Partner status — online / offline / in session
+Partner's last subject (if recent session)
+Streak count + streak calendar strip
+Start session CTA (large, primary button)
+Recent sessions list (last 3)
+Settings icon (top right)
+Room screens
+Create room — subject picker, mode selector (free / goal / pomodoro), grace period, generate code
+Join room — code entry or scan, subject picker
+Waiting room — both participants visible, their subject choices, live 'waiting for...' state
+Session rules agreement — grace period shown, both confirm before proceeding
+Active session screen
+Dual camera view (split, equal halves)
+Subject chip per person
+Timer (top center)
+Bottom bar: Mute | Take a Break | Nudge | End Session
+App status chip on partner's side when they're in an allowed app
+Breach overlay (full screen, system level, Android only)
+Break screen (shown to taking-a-break user)
+Break timer countdown
+'I'm back early' button
+Dim overlay indicating session is paused
+Post-session screens
+Session summary — total time, breaches (yours + partner's), subjects, streak update
+'Study again?' CTA + 'Go home' option
+Settings screens
+Settings home — list of categories
+Account — name, avatar, phone, delete account
+Allowed apps — search + toggle per app; common ones pre-loaded
+Notifications — toggle per type, quiet hours picker
+Session defaults — default grace period, default mode, camera default
+Theme — light / dark / system
+About — version, privacy policy, terms
+G
+Design Decisions Log
+Choices made and why
+Decision
+Choice
+Reason
+iOS enforcement
+Honor system
+Apple sandboxing prevents foreground app detection by third-party apps
+Grace period owner
+Both must agree
+Prevents one partner gaming the system with a 60s grace while other expects 15s
+Phone calls
+Exempt from breach
+Interrupting a real call to show a breach alert is a terrible user experience
+Screen lock
+Exempt from breach
+Locking the screen is a normal study behavior — putting phone face-down to focus
+Camera
+Optional, clearly indicated
+Accessibility + trust — but absence must be visible to partner
+Chat in session
+None
+The entire point is no distractions. A chat box defeats the purpose
+Nudge limit
+Max 3 per session
+Prevents spam; makes each nudge feel meaningful
+Video infra
+Agora SDK
+Handles WebRTC complexity, has React Native SDK, free tier covers early users
+Real-time sync
+Supabase
+ Realtime
+Already in stack for DB; avoids adding a separate socket server
+Deep links
+Expo Linking
+Room 
+join
+ via WhatsApp link must open app directly — critical for UX
+H
+Out of Scope (v3)
+Do not build these now
+Important
+Every item below is a distraction until v1 is live and being used. Ship first. Add later.
+Group rooms (3–4 people)
+Weekly study heatmap / GitHub-style contribution grid
+Shared to-do list inside session
+Public leaderboards / community
+Gamification beyond streaks (badges, XP, levels)
+Web version
+Desktop version
+AI-powered study suggestions
+I
+Risks & Mitigations
+What could go wrong and how to handle it
+Risk
+Likelihood
+Mitigation
+Android 
+UsageStats
+ permission confuses users
+High
+Animated step-by-step guide in onboarding; deep link opens exact settings page
+Agora video latency / quality issues
+Low
+Agora handles this well; camera is ambient not critical — study continues either way
+Background service killed on aggressive OEMs (Xiaomi, OPPO)
+Medium
+Use persistent Foreground Service with notification; guide user to disable battery optimization
+Users feel the app is too invasive / surveillant
+Low
+Frame as mutual accountability not monitoring; both partners see same info; camera is optional
+10-day timeline slips on native Android module
+Medium
+Start native module on Day 1 as a parallel track; it's the highest-risk piece
+Ship it.
+A working app used by two people beats a perfect spec every time.
+First milestone
+Day 10: You and your girlfriend open 
+DuoStudy
+, pick your subjects, see each other on camera, and you can't scroll Instagram without her seeing it. That's the whole product. Everything else is iteration.

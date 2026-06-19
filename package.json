@@ -10,9 +10,10 @@
     "test": "jest"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.108.2",
     "expo": "~41.0.1",
-    "expo-updates": "~0.5.4",
     "expo-splash-screen": "~0.10.2",
+    "expo-updates": "~0.5.4",
     "react": "16.13.1",
     "react-dom": "16.13.1",
     "react-native": "~0.63.4",
@@ -20,7 +21,8 @@
     "react-native-reanimated": "~2.1.0",
     "react-native-screens": "~3.0.0",
     "react-native-unimodules": "~0.13.3",
-    "react-native-web": "~0.13.12"
+    "react-native-web": "~0.13.12",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@babel/core": "^7.9.0",
